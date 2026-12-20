@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏆 كنيستي Challenge 🏆</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- شاشة الإعداد -->
+  <div id="screen-setup" class="screen active">
+    <button class="btn-rules-float" id="btn-rules-setup">📋 التعليمات</button>
+    <div class="setup-card">
+      <h1 class="game-title">🏆 كنيستي Challenge 🏆</h1>
+      <h2>إعداد اللعبة</h2>
+
+      <div class="form-group">
+        <label>عدد الفرق</label>
+        <div class="team-count-buttons">
+          <button class="count-btn" data-count="2">2 فرق</button>
+          <button class="count-btn" data-count="3">3 فرق</button>
+          <button class="count-btn" data-count="4">4 فرق</button>
+          <button class="count-btn" data-count="5">5 فرق</button>
+        </div>
+      </div>
+
+      <div id="team-names-container" class="form-group hidden">
+        <label>أسماء الفرق</label>
+        <div id="team-inputs"></div>
+      </div>
+
+      <button id="btn-start-game" class="btn-primary hidden">ابدأ اللعبة</button>
+    </div>
+  </div>
+
+  <!-- شاشة اللعب الرئيسية -->
+  <div id="screen-game" class="screen">
+
+    <!-- رأس اللعبة -->
+    <header class="game-header">
+      <div class="header-info">
+        <button class="btn-rules-header" id="btn-rules-game">📋 التعليمات</button>
+        <span id="header-question-counter">سؤال 0 / 0</span>
+        <span id="header-matchup" class="header-matchup">—</span>
+        <button id="btn-end-game" class="btn-end-game">🏁 إنهاء اللعبة</button>
+      </div>
+
+    </header>
+
+    <!-- Confirm End Dialog -->
+    <div id="confirm-end-overlay" class="confirm-end-overlay hidden">
+      <div class="confirm-end-box">
+        <div class="confirm-end-icon">🏁</div>
+        <h2 class="confirm-end-title">إنهاء اللعبة؟</h2>
+        <p class="confirm-end-msg">هتنهي اللعبة دلوقتي وتشوف النتيجة النهائية لكل الفرق؟</p>
+        <div class="confirm-end-btns">
+          <button id="confirm-end-yes" class="btn-danger">نعم، إنهاء اللعبة</button>
+          <button id="confirm-end-no" class="btn-secondary">لا، كمّل اللعب</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-body">
+
+      <!-- لوحة الأسئلة — تاخد العرض كله -->
+      <div class="board-container">
+        <div id="question-board" class="question-board"></div>
+      </div>
+
+      <!-- الصف السفلي: لوحة اللعب + النقاط -->
+      <div class="bottom-row">
+
+        <!-- لوحة اللعب (الحوارات) -->
+        <div class="play-panel">
+
+          <!-- منطقة الدور الحالي -->
+          <div id="turn-info" class="panel-card">
+            <div id="turn-asking" class="turn-team asking"></div>
+            <div class="turn-arrow">يسأل</div>
+            <div id="turn-answering" class="turn-team answering"></div>
+            <div id="turn-progress" class="turn-progress"></div>
+          </div>
+
+          <!-- سؤال النقاط المضاعفة -->
+          <div id="state-double" class="action-state">
+            <h3 id="double-team-name"></h3>
+            <p>هل تريد استخدام بطاقة النقاط المضاعفة؟</p>
+            <div class="value-display">
+              <span id="double-original-value"></span>
+              <span class="multiply-sign">×2</span>
+              <span id="double-final-value" class="final-val"></span>
+            </div>
+            <div class="btn-row">
+              <button id="btn-yes-double" class="btn-success">✅ نعم — نقاط مضاعفة!</button>
+              <button id="btn-no-double" class="btn-secondary">❌ لا</button>
+            </div>
+          </div>
+
+          <!-- عرض السؤال -->
+          <div id="state-question" class="action-state">
+            <div class="question-meta">
+              <span id="q-category"></span>
+              <span id="q-points" class="points-badge"></span>
+              <span id="q-double-badge" class="double-badge hidden">✨ نقاط مضاعفة</span>
+            </div>
+            <div id="q-team-answering" class="answering-label"></div>
+            <div id="q-text" class="question-text"></div>
+            <button id="btn-show-answer" class="btn-primary">اظهر الإجابة</button>
+          </div>
+
+          <!-- عرض الإجابة والتقييم -->
+          <div id="state-answer" class="action-state">
+            <div id="a-question-text" class="question-text small"></div>
+            <div class="answer-box">
+              <span class="answer-label">الإجابة الصحيحة:</span>
+              <span id="a-text" class="answer-text"></span>
+            </div>
+            <div class="btn-row">
+              <button id="btn-correct" class="btn-success"></button>
+              <button id="btn-wrong" class="btn-danger"></button>
+            </div>
+          </div>
+
+          <!-- نتيجة الدور -->
+          <div id="state-result" class="action-state">
+            <div id="result-icon" class="result-icon"></div>
+            <div id="result-team"></div>
+            <div id="result-points" class="result-points"></div>
+            <div id="result-new-score" class="result-new-score"></div>
+            <button id="btn-next-turn" class="btn-primary">الدور التالي ←</button>
+          </div>
+
+        </div><!-- /action-area -->
+
+      </div><!-- /play-panel -->
+
+      <!-- لوحة النقاط -->
+      <div class="scoreboard-container">
+        <h3 class="scoreboard-title">النقاط</h3>
+        <div id="scoreboard"></div>
+      </div>
+
+    </div><!-- /bottom-row -->
+
+  </div><!-- /game-body -->
+  </div><!-- /screen-game -->
+
+  <!-- شاشة النهاية -->
+  <div id="screen-end" class="screen">
+    <div class="end-card">
+      <h1>🏆 انتهت اللعبة!</h1>
+      <div id="final-ranking"></div>
+      <button id="btn-play-again" class="btn-primary">العب مرة أخرى</button>
+    </div>
+  </div>
+
+  <!-- Modal السؤال -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box">
+
+      <!-- مرحلة: double points -->
+      <div id="modal-double" class="modal-phase">
+        <div class="modal-header">
+          <span id="md-category" class="modal-cat-badge"></span>
+          <span id="md-points" class="modal-pts-badge"></span>
+        </div>
+        <div class="modal-team-label answering" id="md-team-name"></div>
+        <p class="modal-sub">هل تريد استخدام بطاقة النقاط المضاعفة؟</p>
+        <div class="modal-value-row">
+          <span id="md-orig" class="modal-orig-val"></span>
+          <span class="modal-x2">×2</span>
+          <span id="md-doubled" class="modal-doubled-val"></span>
+        </div>
+        <div class="modal-btn-row">
+          <button id="md-btn-yes" class="btn-success">✅ نعم — نقاط مضاعفة!</button>
+          <button id="md-btn-no" class="btn-secondary">❌ لا شكراً</button>
+        </div>
+      </div>
+
+      <!-- مرحلة: السؤال -->
+      <div id="modal-question" class="modal-phase hidden">
+        <div class="modal-header">
+          <span id="mq-category" class="modal-cat-badge"></span>
+          <span id="mq-points" class="modal-pts-badge"></span>
+          <span id="mq-double-badge" class="modal-double-badge hidden">✨ نقاط مضاعفة</span>
+        </div>
+        <div id="mq-answering" class="modal-team-label answering"></div>
+        <div id="mq-text" class="modal-question-text"></div>
+
+        <!-- مشغل الصوت للترانيم -->
+        <div id="mq-audio-wrap" class="modal-audio-wrap hidden">
+          <audio id="mq-audio-player" controls style="width:100%;margin-bottom:16px;"></audio>
+        </div>
+
+        <div id="mq-answer-wrap" class="modal-answer-wrap hidden">
+          <div class="modal-answer-box">
+            <span class="modal-answer-label">الإجابة الصحيحة</span>
+            <span id="mq-answer-text" class="modal-answer-text"></span>
+          </div>
+          <div class="modal-btn-row">
+            <button id="mq-btn-correct" class="btn-success"></button>
+            <button id="mq-btn-wrong" class="btn-danger"></button>
+          </div>
+        </div>
+
+        <button id="mq-btn-show" class="btn-primary">اظهر الإجابة</button>
+      </div>
+
+      <!-- مرحلة: النتيجة -->
+      <div id="modal-result" class="modal-phase hidden">
+        <div id="mr-icon" class="modal-result-icon"></div>
+        <div id="mr-team" class="modal-result-team"></div>
+        <div id="mr-points" class="modal-result-points"></div>
+        <div id="mr-score" class="modal-result-score"></div>
+        <button id="mr-btn-next" class="btn-primary">الدور التالي ←</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Party End Modal -->
+  <div id="party-overlay" class="party-overlay hidden">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="party-modal">
+      <div class="party-fireworks">🎆🎉🎊</div>
+      <h1 class="party-title">انتهت اللعبة!</h1>
+      <div id="party-ranking" class="party-ranking"></div>
+      <button id="btn-party-again" class="btn-primary party-again-btn">🔄 العب مرة أخرى</button>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-overlay" class="modal-overlay hidden">
+    <div class="modal-box rules-modal-box">
+      <h2 class="rules-title">📋 قواعد اللعبة</h2>
+      <div class="rules-content">
+        <div class="rules-section">
+          <h3>🎯 هدف اللعبة</h3>
+          <p>الفريق اللي يجمع أكتر نقاط في نهاية الـ 25 سؤال هو الفائز!</p>
+        </div>
+        <div class="rules-section">
+          <h3>⚙️ طريقة اللعب</h3>
+          <ul>
+            <li>كل دور فريق بيسأل وفريق تاني بيجاوب</li>
+            <li>الفريق السائل يختار الفئة والنقاط من اللوحة</li>
+            <li>لو الإجابة صح → الفريق المجاوب يكسب النقاط</li>
+            <li>لو الإجابة غلط → بتتخصم منه نفس النقاط</li>
+          </ul>
+        </div>
+        <div class="rules-section">
+          <h3>💣 بطاقة النقاط المضاعفة</h3>
+          <ul>
+            <li>كل فريق عنده بطاقة مضاعفة واحدة طول اللعبة</li>
+            <li>لما يجي دور إجابته، ممكن يستخدمها عشان يضاعف النقاط</li>
+            <li>لو صح → نقاط مضاعفة ✅</li>
+            <li>لو غلط → الخصم مضاعف كمان ❌</li>
+          </ul>
+        </div>
+        <div class="rules-section">
+          <h3>🎵 أسئلة الترانيم</h3>
+          <p>بيشتغل صوت الترنيمة — الفريق يقدر يسمعها ويحاول يعرفها و يقول جزء منها</p>
+        </div>
+        <div class="rules-section">
+          <h3>🏆 النقاط</h3>
+          <p>20 — 40 — 60 — 80 — 100 نقطة حسب صعوبة السؤال</p>
+        </div>
+      </div>
+      <button class="btn-primary rules-close-btn" id="btn-rules-close">حسناً، فاهمين! 🎮</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+
+</body>
+
+</html>
