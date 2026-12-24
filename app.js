@@ -136,7 +136,7 @@ function initSetup() {
     const data = loadQuestions();
     G.categories = data.categories;
     G.questions = data.questions.map(q => ({ ...q, status: 'available' }));
-    G.totalQuestions = 25;
+    G.totalQuestions = G.questions.length;
     G.turns = generateTurns(G.teams);
     G.currentTurnIndex = 0;
 
@@ -254,8 +254,7 @@ function openModalQuestion(q, cat, finalValue) {
     audioPlayer.load();
     audioWrap.classList.remove('hidden');
   } else {
-    audioPlayer.pause();
-    audioPlayer.src = '';
+    stopHymn();
     audioWrap.classList.add('hidden');
   }
 
@@ -377,8 +376,7 @@ function showModalPhase(id) {
 function closeModal() {
   document.getElementById('modal-overlay').classList.add('hidden');
   // إيقاف الصوت عند إغلاق الـ Modal
-  const audioPlayer = document.getElementById('mq-audio-player');
-  if (audioPlayer) { audioPlayer.pause(); audioPlayer.src = ''; }
+  stopHymn();
   G.modalOpen = false;
 }
 
@@ -390,10 +388,15 @@ function renderBoard() {
   board.innerHTML = '';
   const values = [20, 40, 60, 80, 100];
 
-  G.categories.forEach(cat => {
+  G.categories.forEach((cat, i) => {
     const h = document.createElement('div');
     h.className = 'board-header';
-    h.textContent = cat.name;
+    const icon = document.createElement('img');
+    icon.src = CATEGORY_ICONS[cat.id] || FALLBACK_ICONS[i % FALLBACK_ICONS.length];
+    icon.alt = '';
+    const name = document.createElement('span');
+    name.textContent = cat.name;
+    h.append(icon, name);
     board.appendChild(h);
   });
 
@@ -475,8 +478,10 @@ function showEndScreen() {
     ranking.appendChild(item);
   });
 
+  closeModal();
   document.getElementById('party-overlay').classList.remove('hidden');
   startConfetti();
+  playOtherAudio(new Audio('assets/audio/hohoho.mp3'));
 }
 
 document.getElementById('btn-party-again').addEventListener('click', () => location.reload());
@@ -506,7 +511,7 @@ function startConfetti() {
   canvas.width  = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const colors = ['#ffd700','#ff4444','#44ff88','#4488ff','#ff44cc','#ffaa00','#00ccff','#ff6600'];
+  const colors = ['#f8c64a','#d42426','#1e7b3c','#ffffff','#ff6b6b','#2ecc71','#ffe08a','#b30000'];
   const pieces = Array.from({ length: 160 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height - canvas.height,
