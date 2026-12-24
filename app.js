@@ -119,8 +119,27 @@ function initSetup() {
       }
       teamNamesContainer.classList.remove('hidden');
       btnStart.classList.remove('hidden');
+      updateTeamPreview();
     });
   });
+
+  // تحديث المعاينة عند الكتابة (على المستوى الأعلى لتجنب التكرار)
+  document.getElementById('team-inputs').addEventListener('input', () => updateTeamPreview());
+
+  function updateTeamPreview() {
+    const preview = document.getElementById('team-names-preview');
+    const inputs = teamInputs.querySelectorAll('input');
+    const teamColors = ['#d42426','#1e7b3c','#1a3fa8','#b35c00','#6a0dad'];
+    preview.innerHTML = '';
+    inputs.forEach((inp, i) => {
+      const name = inp.value.trim() || `الفريق ${inp.dataset.team}`;
+      const chip = document.createElement('div');
+      chip.className = 'team-name-chip';
+      chip.style.setProperty('--chip-color', teamColors[i % teamColors.length]);
+      chip.textContent = name;
+      preview.appendChild(chip);
+    });
+  }
 
   btnStart.addEventListener('click', () => {
     if (selectedCount < 2) return;

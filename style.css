@@ -182,7 +182,7 @@ body > * {
 #screen-setup {
   align-items: center;
   justify-content: center;
-  padding: 90px 20px 40px;
+  padding: 90px 20px 50px;
 }
 
 .setup-card {
@@ -210,18 +210,9 @@ body > * {
   /* background: url("assets/images/santa-peek.png") center top / contain no-repeat; */
   pointer-events: none;
 }
-/* زينة الأنوار أسفل الكارت */
+/* زينة الأنوار أسفل الكارت — مُزالة */
 .setup-card::after {
-  content: "";
-  position: absolute;
-  bottom: -38px;
-  left: 6%;
-  right: 6%;
-  height: 52px;
-  background: url("assets/images/lights.png") center bottom / 100% auto
-    no-repeat;
-  pointer-events: none;
-  clip-path: inset(40% 0 0 0);
+  display: none;
 }
 
 @keyframes cardAppear {
@@ -358,6 +349,35 @@ body > * {
   outline: none;
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(248, 198, 74, 0.4);
+}
+
+/* معاينة أسماء الفرق */
+.team-names-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.team-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--chip-color, #1e7b3c);
+  color: #fff;
+  font-family: var(--font-ar);
+  font-weight: bold;
+  font-size: 1rem;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+  letter-spacing: 0.01em;
+}
+
+.team-name-chip::before {
+  content: "⭐";
+  font-size: 0.85em;
 }
 
 /* ========================
@@ -529,7 +549,7 @@ body > * {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 30px 16px 24px;
+  padding: 30px 16px 42px;
   flex: 1;
   align-items: stretch;
   max-width: 1400px;
@@ -582,7 +602,7 @@ body > * {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
   min-width: 560px;
@@ -633,6 +653,12 @@ body > * {
   height: 46px;
   object-fit: contain;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+  flex: 0 0 auto;
+}
+.board-header span {
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 /* زرار السؤال = علبة هدية */
@@ -909,7 +935,7 @@ body > * {
 #screen-end {
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 20px 20px 50px;
 }
 .end-card {
   background: var(--card-bg);
@@ -1364,8 +1390,11 @@ body > * {
 
 .party-santa {
   display: block;
-  width: 200px;
-  margin: -110px auto 0;
+  width: auto;
+  max-width: 80%;
+  height: 22vh;
+  margin: -17vh auto 0;
+  object-fit: contain;
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
   animation: santaWave 1.6s ease-in-out infinite alternate;
 }
@@ -1643,6 +1672,7 @@ body {
 .screen {
   min-height: 0;
   height: 100vh;
+  height: 100dvh;
 }
 
 /* ---------- شاشة الإعداد ---------- */
@@ -1654,6 +1684,8 @@ body {
   padding: 9vh 32px 3vh;
   max-width: 750px;
   max-height: 80vh;
+  max-height: 80dvh;
+  overflow-y: auto;
 }
 .setup-card::before {
   top: -13vh;
@@ -1769,7 +1801,9 @@ body {
   flex-direction: column;
   gap: 1.4vh;
   padding: 1.6vh 16px 1.4vh;
-  max-width: none;
+  max-width: 1600px;
+  margin-inline: auto;
+  width: 100%;
 }
 
 /* اللوحة تاخد كل المساحة الفاضية */
@@ -1897,6 +1931,8 @@ body {
 .modal-box {
   max-width: min(720px, 92vw);
   max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
   padding: 4vh 34px 3vh;
   display: flex;
   flex-direction: column;
@@ -1987,7 +2023,8 @@ body {
 .rules-modal-box {
   max-width: min(980px, 94vw);
   max-height: 92vh;
-  overflow: hidden;
+  max-height: 92dvh;
+  overflow-y: auto;
   padding: 3vh 30px 2.6vh;
 }
 .rules-title {
@@ -2019,11 +2056,10 @@ body {
 /* ---------- شاشة الحفلة ---------- */
 .party-overlay {
   padding: 17vh 20px 2vh;
-  overflow: hidden;
+  overflow-y: auto;
   align-items: flex-start;
 }
 .party-modal {
-  max-height: 81vh;
   padding: 2vh 40px 2.6vh;
 }
 .party-santa {
@@ -2068,18 +2104,19 @@ body {
   margin-top: 0.4vh;
 }
 
-/* شاشات صغيرة جداً (موبايل) — نسمح بالـ Scroll كاحتياط */
-@media (max-width: 760px) {
+/* =====================================================
+   📱 الاستجابة لكل الشاشات (تابلت — موبايل — شاشات قصيرة)
+===================================================== */
+
+/* iOS/Safari لا يدعم background-attachment: fixed */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
   body {
-    overflow: auto;
+    background-attachment: scroll;
   }
-  .screen {
-    height: auto;
-    min-height: 100vh;
-  }
-  #screen-game.active {
-    overflow: visible;
-  }
+}
+
+/* تابلت عمودي: لوحة اللعب والنقاط فوق بعض بدل جنب بعض */
+@media (max-width: 920px) {
   .bottom-row {
     flex-direction: column;
   }
@@ -2093,16 +2130,299 @@ body {
   .score-card {
     flex: 1 1 40%;
   }
+}
+
+/* موبايل — نسمح بالـ Scroll ونتخلص من العرض الثابت للوحة */
+@media (max-width: 760px) {
+  body {
+    overflow: auto;
+  }
+  .screen {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  #screen-game.active {
+    overflow: visible;
+  }
+
+  /* اللوحة تتقلص لعرض الشاشة بدل التمرير الجانبي */
+  .board-container {
+    overflow-x: auto;
+    padding: 9vh 0 3.2vh;
+  }
+  .question-board {
+    min-width: 0;
+    gap: 6px;
+    padding: 10px 8px;
+    border-width: 4px;
+  }
+  .board-header {
+    gap: 4px;
+    padding: 6px 2px;
+    font-size: clamp(0.6rem, 2.6vw, 0.85rem);
+  }
+  .board-header img {
+    width: 5vw;
+    height: 5vw;
+    min-width: 18px;
+    min-height: 18px;
+  }
+  .question-btn {
+    font-size: clamp(0.85rem, 4.5vw, 1.4rem);
+    padding: 6px 0;
+  }
+
+  /* شاشة الإعداد */
+  .setup-card {
+    padding: 8vh 18px 3vh;
+    max-width: 100%;
+  }
+  .team-count-buttons {
+    gap: 8px;
+  }
+  #team-inputs {
+    grid-template-columns: 1fr;
+  }
+  .team-input-label {
+    min-width: 64px;
+  }
+
+  /* الهيدر يلف على أكثر من سطر */
+  .game-header {
+    padding: 1vh 12px 1vh 64px;
+  }
+  .header-info {
+    gap: 8px;
+  }
+  #header-question-counter,
+  .header-matchup {
+    font-size: clamp(0.75rem, 3.4vw, 0.95rem);
+  }
+  .btn-rules-header,
+  .btn-end-game {
+    font-size: clamp(0.7rem, 3vw, 0.85rem);
+    padding: 6px 10px;
+  }
+
+  /* نوافذ السؤال */
+  .modal-box {
+    padding: 4vh 18px 3vh;
+  }
+  .modal-question-text {
+    font-size: clamp(0.95rem, 4.6vw, 1.3rem);
+    padding: 2vh 14px;
+  }
+  .modal-answer-text {
+    font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+  }
+  .modal-btn-row {
+    flex-direction: column;
+  }
+  .modal-value-row {
+    font-size: clamp(0.95rem, 4.4vw, 1.2rem);
+  }
+  .modal-result-icon {
+    font-size: 12vw;
+  }
+  .modal-result-points {
+    font-size: clamp(1.5rem, 8vw, 2.4rem);
+  }
+
+  /* شاشة الحفلة */
+  .party-overlay {
+    padding: 12vh 12px 3vh;
+  }
+  .party-modal {
+    padding: 2vh 18px 3vh;
+    width: 94vw;
+  }
+  .party-santa {
+    height: 16vh;
+    margin-top: -12vh;
+  }
+  .party-ranking {
+    gap: 8px;
+  }
+  .party-again-btn {
+    max-width: 100%;
+  }
+
+  /* زر الموسيقى أصغر */
+  .btn-music {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* أزرار تأكيد إنهاء اللعبة فوق بعض */
+  .confirm-end-btns {
+    flex-direction: column;
+  }
+
+  /* كروت النقاط عمود واحد على الشاشات الضيقة جداً */
+  .score-card {
+    flex: 1 1 100%;
+  }
+  .score-points {
+    font-size: clamp(1.1rem, 6vw, 1.6rem);
+  }
+
+  /* التعليمات عمود واحد */
   .rules-content {
     grid-template-columns: 1fr;
   }
-  .rules-modal-box {
-    overflow-y: auto;
+}
+
+/* شاشات قصيرة بالعرض (موبايل أفقي) — تصغير الزخارف والمساحات */
+@media (max-height: 500px) and (orientation: landscape) {
+  #screen-setup {
+    padding: 6vh 20px 3vh;
   }
-  .question-board {
-    min-width: 520px;
+  .setup-card {
+    padding: 12px 22px 16px;
+    max-height: 88dvh;
+  }
+  .merry-logo {
+    height: 8vh;
+    margin: -2vh auto 4px;
+  }
+  .setup-card::before,
+  .setup-card::after,
+  .board-container::before,
+  .board-container::after {
+    display: none;
   }
   .board-container {
-    overflow-x: auto;
+    padding: 8px 0 6px;
   }
+  .question-btn {
+    font-size: clamp(0.8rem, 4vh, 1.3rem);
+  }
+  .board-header img {
+    width: 4vh;
+    height: 4vh;
+  }
+  .question-board {
+    border-width: 4px;
+    padding: 8px;
+  }
+  .game-header {
+    padding: 6px 12px 6px 60px;
+  }
+  .game-header::after {
+    display: none;
+  }
+  #turn-info {
+    gap: 6px;
+  }
+  .turn-progress {
+    display: none;
+  }
+  .score-points {
+    font-size: clamp(1rem, 5vh, 1.5rem);
+  }
+  .score-name {
+    font-size: clamp(0.7rem, 2.4vh, 0.9rem);
+  }
+  .score-double {
+    font-size: clamp(0.6rem, 1.8vh, 0.75rem);
+  }
+  .modal-box {
+    padding: 14px 20px 16px;
+    max-height: 94dvh;
+  }
+  .modal-box::before {
+    top: -22px;
+    font-size: 2.4rem;
+  }
+  .modal-question-text {
+    font-size: clamp(0.9rem, 3.2vh, 1.2rem);
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .modal-result-icon {
+    font-size: 5vh;
+    margin-bottom: 4px;
+  }
+  .modal-result-points {
+    font-size: clamp(1.3rem, 6vh, 2rem);
+  }
+  .modal-audio-wrap audio {
+    height: 32px;
+    min-height: 28px;
+  }
+  .rules-modal-box {
+    padding: 12px 20px 14px;
+    max-height: 94dvh;
+  }
+  .rules-title {
+    margin-bottom: 8px;
+  }
+  .rules-content {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rules-section {
+    padding: 8px 12px;
+  }
+  .party-overlay {
+    padding: 8vh 16px 2vh;
+  }
+  .party-modal {
+    padding: 10px 24px 16px;
+    max-height: 86dvh;
+  }
+  .party-santa {
+    height: 12vh;
+    margin-top: -8vh;
+  }
+  .party-merry {
+    font-size: clamp(1.1rem, 4vh, 1.8rem);
+  }
+  .party-ranking {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .party-rank-item {
+    padding: 6px 12px;
+  }
+  .btn-music {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ========================
+   Footer
+======================== */
+.game-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 5px 0;
+  font-family: var(--font-ar);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 100%);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+
+.footer-name {
+  color: #f8c64a;
+  font-weight: bold;
+  text-decoration: none;
+  pointer-events: all;
+  transition: color 0.2s;
+}
+
+.footer-name:hover {
+  color: #ffe08a;
+  text-decoration: underline;
 }
