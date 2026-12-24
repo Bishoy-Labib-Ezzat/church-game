@@ -1,40 +1,40 @@
 # Church Game - Christmas Quiz
 
-موقع لعبة مسابقة كنسية تفاعلية مصمم لخدمة أولى ثانوي، بواجهة عربية ومتنوعة لعرض أسئلة وقياس نقاط الفرق في أجواء عيد الميلاد.
+A browser-based Coptic church quiz game created for a youth ministry group. The interface is in Arabic and supports team-based play in a Christmas-themed environment.
 
-## المزايا
+## Features
 
-- إعداد عدد الفرق وإدخال أسماء الفرق.
-- جولات متوازنة بين الفرق.
-- تصنيفات متعددة للأسئلة، منها الكتاب المقدس والطقس والعقيدة والترانيم والمعلومات العامة.
-- نظام نقاط يدعم المضاعفة وإظهار الإجابات والنتائج.
-- واجهة عربية موجهة من اليمين إلى اليسار.
-- مؤثرات احتفالية لعيد الميلاد، منها الثلج والموسيقى والصور والخلفيات.
-- تشغيل ترانيم ومسارات صوتية من داخل المشروع.
+- Configure the number of teams and enter team names.
+- Play balanced turns between teams.
+- Answer questions from multiple categories, including Bible, rites, doctrine, hymns, and general information.
+- Track points, use double-point options, and display answers and final results.
+- Use an Arabic, right-to-left interface.
+- Enjoy Christmas effects such as snowfall, background music, themed images, and scenery.
+- Play hymns and audio tracks included in the project.
 
-## التشغيل
+## Run the Project
 
-لا يحتاج المشروع إلى تثبيت حزم أو خادم خلفي. افتح الملف `index.html` مباشرة في المتصفح، أو شغله من خلال خادم ملفات ثابت، مثل إضافة امتداد Live Server في VS Code.
+The project does not require package installation or a backend server. Open `index.html` directly in a browser, or serve the project with a static-file server.
 
-مثال باستخدام Python:
+For example, using Python:
 
 ```powershell
 cd "F:\لعبة"
 python -m http.server 8000
 ```
 
-ثم افتح `http://localhost:8000` في المتصفح.
+Then open `http://localhost:8000` in your browser.
 
-## بنية المشروع
+## Project Structure
 
-- `index.html`: هيكل واجهات إعداد اللعبة واللعب والنتائج.
-- `style.css`: تنسيق الواجهة والاستجابة للشاشات وأجواء عيد الميلاد.
-- `app.js`: منطق إعداد اللعبة والجولات والأسئلة والنقاط.
-- `data.js`: بيانات الفئات والأسئلة والإجابات.
-- `christmas.js`: مؤثرات وميزات واجهة عيد الميلاد.
-- `assets/`: الخطوط والصور والموسيقى الخلفية.
-- `hymns/`: ملفات الترانيم المستخدمة في المشروع.
+- `index.html`: Setup, game, and results interfaces.
+- `style.css`: Layout, responsive styling, and Christmas-themed presentation.
+- `app.js`: Game setup, turns, questions, and scoring logic.
+- `data.js`: Categories, questions, and answers.
+- `christmas.js`: Christmas interface effects and features.
+- `assets/`: Fonts, images, and background audio.
+- `hymns/`: Hymn audio files used by the project.
 
-## ملاحظات
+## Notes
 
-يعمل المشروع بالكامل من جهة المتصفح ولا يعتمد على قاعدة بيانات أو واجهة خلفية.
+The project runs entirely in the browser and does not require a database or backend.
